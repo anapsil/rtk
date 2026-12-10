@@ -1,0 +1,35 @@
+[filters.dart-analyze]
+description = "Compact dart analyze: strip the header and blank lines, keep every issue (info too, since infos fail the run) and the summary"
+match_command = "^dart\\s+analyze\\b"
+strip_ansi = true
+strip_lines_matching = [
+  "^\\s*$",
+  "^Analyzing ",
+]
+match_output = [
+  { pattern = "No issues found", message = "dart analyze: No issues found" },
+]
+max_lines = 80
+
+
+[[tests.dart-analyze]]
+name = "no issues: returns match_output"
+input = """
+Analyzing lib...
+No issues found!
+"""
+expected = "dart analyze: No issues found"
+
+[[tests.dart-analyze]]
+name = "keeps indented info and warning lines"
+input = """
+Analyzing lib...
+
+  info - lib/a.dart:1:1 - Unused. Try removing it. - unused_element
+warning - lib/a.dart:2:1 - Dead code. - dead_code
+
+2 issues found.
+"""
+expected = """  info - lib/a.dart:1:1 - Unused. Try removing it. - unused_element
+warning - lib/a.dart:2:1 - Dead code. - dead_code
+2 issues found."""

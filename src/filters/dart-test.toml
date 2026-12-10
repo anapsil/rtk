@@ -1,0 +1,61 @@
+[filters.dart-test]
+description = "Compact dart test output — strip blank lines and the progress line of every passing test; keep failures and the final summary"
+match_command = "^dart\\s+test\\b"
+strip_ansi = true
+strip_lines_matching = [
+  "^\\s*$",
+  "^\\d\\d:\\d\\d\\s+\\+\\d+(?:\\s+~\\d+)?(?:\\s+-\\d+)?:\\s+.*(?:[^\\]]|[^E]\\]|[^\\[]E\\])$",
+]
+replace = [
+  { pattern = "^\\d\\d:\\d\\d\\s+(\\+\\d+(?:\\s+~\\d+)?(?:\\s+-\\d+)?: (?:All tests passed!|Some tests failed\\.|Some tests were skipped\\.))$", replacement = "$1" },
+]
+match_output = [
+  { pattern = "\\+\\d+: All tests passed!", message = "ok dart test: all passed", unless = "~\\d+: All tests passed!" },
+]
+max_lines = 150
+
+[[tests.dart-test]]
+name = "all passing — short-circuits"
+input = """
+00:00 +0: loading test/example_test.dart
+00:00 +0: test1
+00:00 +1: test2
+00:00 +2: test3
+00:00 +3: All tests passed!
+"""
+expected = "ok dart test: all passed"
+
+[[tests.dart-test]]
+name = "strips passing progress lines, keeps failures and summary"
+input = """
+00:00 +0: loading test/example_test.dart
+00:00 +0: test/example_test.dart: passing test
+00:00 +1: test/all_pass_test.dart: passes 1
+00:00 +2 -1: test/example_test.dart: failing test [E]
+  Expected: <3>
+    Actual: <2>
+  
+  package:matcher             expect
+  test/example_test.dart 8:5  main.<fn>
+  
+00:00 +2 -1: test/example_test.dart: second passing
+00:00 +3 -1: test/all_pass_test.dart: passes 2
+00:00 +4 -1: Some tests failed.
+Failing tests:
+  test/example_test.dart: failing test
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+"""
+expected = """00:00 +2 -1: test/example_test.dart: failing test [E]
+  Expected: <3>
+    Actual: <2>
+  package:matcher             expect
+  test/example_test.dart 8:5  main.<fn>
++4 -1: Some tests failed.
+Failing tests:
+  test/example_test.dart: failing test
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions."""
+
+[[tests.dart-test]]
+name = "empty input"
+input = ""
+expected = ""

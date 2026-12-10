@@ -88,6 +88,18 @@ listing into `head`, `tail`, or `cat`.
 | `golangci-lint run` | Violations grouped by file |
 | `go build` | Errors only |
 
+## Dart / Flutter
+
+| Command | What changes |
+|---------|--------------|
+| `flutter test` / `dart test` | Pub preamble and loading lines stripped; clean runs collapse to one line, failures keep full details |
+| `flutter analyze` / `dart analyze` | Header stripped; every issue kept; clean runs collapse to one line |
+| `flutter build` | Pub, plugin and tree-shaking noise stripped; errors and the build result kept |
+| `flutter pub get` / `dart pub get` | Package download lines stripped; summary and warnings kept |
+| `dart run build_runner build` | Compile progress stripped; builder summaries and the final result kept (`clean` and `test` too; `watch` and `serve` pass through) |
+
+Detail flags (`--machine`, `--reporter`, `-v`) pass through unfiltered. `fvm flutter ...` is handled like `flutter ...`.
+
 ## Ruby
 
 | Command | What changes |

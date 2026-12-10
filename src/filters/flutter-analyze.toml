@@ -1,0 +1,44 @@
+[filters.flutter-analyze]
+description = "Compact flutter analyze: strip the header and blank lines, keep every issue (info too, since infos fail the run) and the summary"
+match_command = "^(?:fvm\\s+)?flutter\\s+analyze\\b"
+strip_ansi = true
+strip_lines_matching = [
+  "^\\s*$",
+  "^Analyzing ",
+]
+match_output = [
+  { pattern = "No issues found", message = "flutter analyze: No issues found" },
+]
+max_lines = 80
+
+
+[[tests.flutter-analyze]]
+name = "real output: infos are indented and kept, header and blanks stripped"
+input = """
+Analyzing probe...                                              
+
+warning • Unused import: 'dart:math'. Try removing the import directive • lib/bad.dart:1:8 • unused_import
+   info • Constructors in '@immutable' classes should be declared as 'const'. Try adding 'const' to the constructor declaration • lib/bad.dart:4:3 • prefer_const_constructors_in_immutables
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/bad.dart:4:3 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/bad.dart:6:75 • deprecated_member_use
+
+4 issues found. (ran in 4.1s)
+"""
+expected = """warning • Unused import: 'dart:math'. Try removing the import directive • lib/bad.dart:1:8 • unused_import
+   info • Constructors in '@immutable' classes should be declared as 'const'. Try adding 'const' to the constructor declaration • lib/bad.dart:4:3 • prefer_const_constructors_in_immutables
+   info • Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter • lib/bad.dart:4:3 • use_super_parameters
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/bad.dart:6:75 • deprecated_member_use
+4 issues found. (ran in 4.1s)"""
+
+[[tests.flutter-analyze]]
+name = "no issues: returns match_output"
+input = """
+Analyzing fitconnect...                                         
+No issues found! (ran in 10.9s)
+"""
+expected = "flutter analyze: No issues found"
+
+[[tests.flutter-analyze]]
+name = "empty input"
+input = ""
+expected = ""

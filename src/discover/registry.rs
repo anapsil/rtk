@@ -3949,6 +3949,39 @@ mod tests {
     }
 
     #[test]
+    fn test_rewrite_flutter_with_and_without_fvm() {
+        for (input, expected) in [
+            ("flutter test --coverage", "rtk flutter test --coverage"),
+            ("fvm flutter test", "rtk flutter test"),
+            ("fvm flutter analyze", "rtk flutter analyze"),
+            ("fvm flutter pub get", "rtk flutter pub get"),
+            ("fvm flutter build apk", "rtk flutter build apk"),
+        ] {
+            assert_eq!(
+                rewrite_command_no_prefixes(input, &[]),
+                Some(expected.into()),
+                "{input}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_rewrite_build_runner_skips_long_running_subcommands() {
+        assert_eq!(
+            rewrite_command_no_prefixes("dart run build_runner build", &[]),
+            Some("rtk dart build_runner build".into())
+        );
+        assert_eq!(
+            rewrite_command_no_prefixes("dart run build_runner watch", &[]),
+            None
+        );
+        assert_eq!(
+            rewrite_command_no_prefixes("dart run build_runner serve", &[]),
+            None
+        );
+    }
+
+    #[test]
     fn test_rewrite_cargo_test() {
         assert_eq!(
             rewrite_command_no_prefixes("cargo test", &[]),

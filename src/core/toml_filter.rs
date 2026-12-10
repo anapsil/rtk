@@ -1089,6 +1089,7 @@ max_lines = 5
         let (output, savings) = flutter_build_savings(input);
         assert!(output.contains("Built build/web"), "{output}");
         assert!(!output.contains("Wasm dry run succeeded"), "{output}");
+        assert!(output.contains("Expected to find fonts for"), "{output}");
         assert!(savings >= 20.0, "expected >=20% savings, got {savings:.1}%");
     }
 
@@ -1108,7 +1109,12 @@ max_lines = 5
             output.contains("Failed to compile application for the Web"),
             "{output}"
         );
-        assert!(!output.contains("flutter_tools"), "{output}");
+        assert!(
+            output.contains("#0      RunResult.throwException"),
+            "{output}"
+        );
+        assert!(!output.contains("#5 "), "{output}");
+        assert!(!output.contains("asynchronous suspension"), "{output}");
         assert!(savings >= 20.0, "expected >=20% savings, got {savings:.1}%");
     }
 

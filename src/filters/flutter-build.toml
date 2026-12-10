@@ -19,8 +19,7 @@ strip_lines_matching = [
   "^Running (?:Gradle task|Xcode build|pod install)",
   "^Wasm dry run succeeded",
   "^Use --no-wasm-dry-run",
-  "^Expected to find fonts for",
-  "^#\\d+\\s+.*(?:package:flutter_tools|dart:async|package:args)",
+  "^#(?:[3-9]|\\d\\d+)\\s",
   "^<asynchronous suspension>$",
   "^  Command: ",
 ]

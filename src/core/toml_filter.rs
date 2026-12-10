@@ -1074,6 +1074,44 @@ max_lines = 5
         assert!(output.contains("list mismatch [E]"), "{output}");
     }
 
+    fn flutter_build_savings(input: &str) -> (String, f64) {
+        let filters = make_filters(BUILTIN_TOML);
+        let filter = find_filter_in("flutter build web", &filters).expect("flutter-build built-in");
+        let output = apply_filter(filter, input);
+        let count = |s: &str| s.split_whitespace().count() as f64;
+        let savings = 100.0 - count(&output) / count(input) * 100.0;
+        (output, savings)
+    }
+
+    #[test]
+    fn test_flutter_build_web_real_success_keeps_the_result() {
+        let input = include_str!("../../tests/fixtures/flutter_build_web_raw.txt");
+        let (output, savings) = flutter_build_savings(input);
+        assert!(output.contains("Built build/web"), "{output}");
+        assert!(!output.contains("Wasm dry run succeeded"), "{output}");
+        assert!(savings >= 20.0, "expected >=20% savings, got {savings:.1}%");
+    }
+
+    #[test]
+    fn test_flutter_build_web_real_failure_keeps_errors_and_drops_stack() {
+        let input = include_str!("../../tests/fixtures/flutter_build_web_fail_raw.txt");
+        let (output, savings) = flutter_build_savings(input);
+        assert!(
+            output.contains("Method not found: 'undefinedCall'"),
+            "{output}"
+        );
+        assert!(
+            output.contains("can't be assigned to a variable of type 'int'"),
+            "{output}"
+        );
+        assert!(
+            output.contains("Failed to compile application for the Web"),
+            "{output}"
+        );
+        assert!(!output.contains("flutter_tools"), "{output}");
+        assert!(savings >= 20.0, "expected >=20% savings, got {savings:.1}%");
+    }
+
     // Helper: build a CompiledFilter from inline TOML for tests.
     // Never touches the lazy registry.
     fn make_filters(toml: &str) -> Vec<CompiledFilter> {

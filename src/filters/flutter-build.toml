@@ -17,6 +17,12 @@ strip_lines_matching = [
   "^Font asset",
   "^Compiling ",
   "^Running (?:Gradle task|Xcode build|pod install)",
+  "^Wasm dry run succeeded",
+  "^Use --no-wasm-dry-run",
+  "^Expected to find fonts for",
+  "^#\\d+\\s+.*(?:package:flutter_tools|dart:async|package:args)",
+  "^<asynchronous suspension>$",
+  "^  Command: ",
 ]
 max_lines = 60
 
@@ -58,7 +64,6 @@ Found incompatibilities with WebAssembly.
 package:flutter_secure_storage_web/flutter_secure_storage_web.dart 5:1 - dart:html unsupported (0)
 package:flutter_secure_storage_web/flutter_secure_storage_web.dart 6:1 - dart:js_util unsupported (15)
 Consider addressing these issues to enable wasm builds. See docs for more info: https://docs.flutter.dev/platform-integration/web/wasm
-Use --no-wasm-dry-run to disable these warnings.
 ✓ Built build/web"""
 
 [[tests.flutter-build]]
@@ -76,3 +81,11 @@ lib/main.dart:10:5: Error: The method 'foo' isn't defined for class 'Bar'.
 expected = """lib/main.dart:10:5: Error: The method 'foo' isn't defined for class 'Bar'.
     foo();
     ^^^"""
+
+[[tests.flutter-build]]
+name = "real apk build: gradle spinner stripped, result kept"
+input = """
+Running Gradle task 'assembleDebug'...                             72.8s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+"""
+expected = "✓ Built build/app/outputs/flutter-apk/app-debug.apk"

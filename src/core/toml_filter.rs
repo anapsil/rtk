@@ -1094,6 +1094,57 @@ max_lines = 5
     }
 
     #[test]
+    fn test_dart_build_runner_real_run_keeps_summaries_and_result() {
+        let input = include_str!("../../tests/fixtures/dart_build_runner_raw.txt");
+        let filters = make_filters(BUILTIN_TOML);
+        let filter = find_filter_in("dart run build_runner build", &filters)
+            .expect("dart-build-runner built-in");
+        let output = apply_filter(filter, input);
+        let count = |s: &str| s.split_whitespace().count() as f64;
+        let savings = 100.0 - count(&output) / count(input) * 100.0;
+        assert!(
+            output.contains("Built with build_runner/jit in 17s; wrote 2 outputs."),
+            "{output}"
+        );
+        assert!(
+            output.contains("SDK language version 3.13.0 is newer"),
+            "{output}"
+        );
+        assert!(
+            output.contains("freezed on 793 inputs: 783 skipped, 10 no-op"),
+            "{output}"
+        );
+        assert!(!output.contains("lib/a/b.dart"), "{output}");
+        assert!(savings >= 20.0, "expected >=20% savings, got {savings:.1}%");
+    }
+
+    #[test]
+    fn test_flutter_build_ios_real_success_keeps_the_result() {
+        let input = include_str!("../../tests/fixtures/flutter_build_ios_raw.txt");
+        let (output, savings) = flutter_build_savings(input);
+        assert!(
+            output.contains("Built build/ios/iphoneos/Runner.app"),
+            "{output}"
+        );
+        assert!(output.contains("codesigning disabled"), "{output}");
+        assert!(!output.contains("Xcode build done"), "{output}");
+        assert!(savings >= 20.0, "expected >=20% savings, got {savings:.1}%");
+    }
+
+    #[test]
+    fn test_flutter_build_ios_real_failure_keeps_the_reason() {
+        let input = include_str!("../../tests/fixtures/flutter_build_ios_fail_raw.txt");
+        let (output, _) = flutter_build_savings(input);
+        assert!(output.contains("Failed to build iOS app"), "{output}");
+        assert!(output.contains("IPHONEOS_DEPLOYMENT_TARGET"), "{output}");
+        assert!(output.contains("Runner.xcodeproj"), "{output}");
+        assert!(
+            output.contains("Encountered error while building"),
+            "{output}"
+        );
+    }
+
+    #[test]
     fn test_flutter_build_web_real_failure_keeps_errors_and_drops_stack() {
         let input = include_str!("../../tests/fixtures/flutter_build_web_fail_raw.txt");
         let (output, savings) = flutter_build_savings(input);

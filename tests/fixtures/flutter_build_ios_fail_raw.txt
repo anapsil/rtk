@@ -1,0 +1,9 @@
+Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
+Building com.example.probe for device (ios-release)...
+Running Xcode build...                                          
+Xcode build done.                                            6.1s
+Failed to build iOS app
+Target Integrity (Xcode): The iOS deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 13.0, but the range of supported deployment target versions is 15.0 to 27.2.x.
+/probe/ios/Runner.xcodeproj
+
+Encountered error while building for device.

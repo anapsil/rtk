@@ -1,0 +1,18 @@
+  0s freezed on 793 inputs; lib/a/b.dart
+  0s freezed on 793 inputs: 1 skipped; lib/a/b.dart
+W SDK language version 3.13.0 is newer than `analyzer` language version 3.11.0. Run `flutter packages upgrade`.
+  10s freezed on 793 inputs: 408 skipped, 1 no-op; spent 8s analyzing, 2s resolving; lib/a/b.dart
+  10s freezed on 793 inputs: 783 skipped, 10 no-op; spent 8s analyzing, 2s resolving
+  0s json_serializable on 1586 inputs; lib/a/b.dart
+  2s json_serializable on 1586 inputs: 6 skipped, 1 no-op; spent 1s analyzing; lib/a/b.dart
+  3s json_serializable on 1586 inputs: 947 skipped, 114 no-op; spent 2s analyzing; lib/a/b.dart
+  4s json_serializable on 1586 inputs: 1314 skipped, 165 no-op; spent 3s analyzing; lib/a/b.dart
+  4s json_serializable on 1586 inputs: 1395 skipped, 191 no-op; spent 3s analyzing
+  0s source_gen:combining_builder on 1586 inputs; lib/a/b.dart
+  0s source_gen:combining_builder on 1586 inputs: 1586 skipped
+  0s injectable_generator:injectable_builder on 3172 inputs; lib/a/b.dart
+  1s injectable_generator:injectable_builder on 3172 inputs: 2541 skipped, 2 same, 142 no-op; lib/a/b.dart
+  1s injectable_generator:injectable_builder on 3172 inputs: 2981 skipped, 2 same, 189 no-op
+  0s injectable_generator:injectable_config_builder on 3172 inputs; lib/a/b.dart
+  0s injectable_generator:injectable_config_builder on 3172 inputs: 3162 skipped, 10 no-op
+  Built with build_runner/jit in 17s; wrote 2 outputs.

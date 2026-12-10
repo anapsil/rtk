@@ -3969,7 +3969,7 @@ mod tests {
     fn test_rewrite_build_runner_skips_long_running_subcommands() {
         assert_eq!(
             rewrite_command_no_prefixes("dart run build_runner build", &[]),
-            Some("rtk dart build_runner build".into())
+            Some("rtk dart run build_runner build".into())
         );
         assert_eq!(
             rewrite_command_no_prefixes("dart run build_runner watch", &[]),

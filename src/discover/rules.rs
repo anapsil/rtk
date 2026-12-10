@@ -1194,7 +1194,7 @@ pub const RULES: &[RtkRule] = &[
     },
     RtkRule {
         pattern: r"^dart\s+run\s+build_runner\s+(?:build|clean|test)\b",
-        rtk_cmd: "rtk dart build_runner",
+        rtk_cmd: "rtk dart run build_runner",
         rewrite_prefixes: &["dart run build_runner"],
         category: "Build",
         savings_pct: 70.0,

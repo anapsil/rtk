@@ -1,6 +1,7 @@
 [filters.flutter-build]
 description = "Compact flutter build — strip pub preamble, plugin warnings, tree-shaking, spinners; keep errors, wasm findings, build result"
 match_command = "^(?:fvm\\s+)?flutter\\s+build\\b"
+exclude_command = "(?:\\s|^)(?:--verbose|-v)(?:\\s|$)"
 strip_ansi = true
 strip_lines_matching = [
   "^\\s*$",

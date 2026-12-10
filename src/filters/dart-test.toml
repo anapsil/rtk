@@ -1,6 +1,7 @@
 [filters.dart-test]
 description = "Compact dart test output — strip blank lines and the progress line of every passing test; keep failures and the final summary"
 match_command = "^dart\\s+test\\b"
+exclude_command = "(?:\\s|^)(?:-r\\s*(?:json|github|failures-only|expanded)|--verbose|-v)(?:\\s|$)|(?:\\s|^)--reporter(?:=|\\s|$)"
 strip_ansi = true
 strip_lines_matching = [
   "^\\s*$",

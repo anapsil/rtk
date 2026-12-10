@@ -88,6 +88,9 @@ struct TomlFilterFile {
 struct TomlFilterDef {
     description: Option<String>,
     match_command: String,
+    /// Commands matching this regex never use the filter, even when `match_command` matches.
+    #[serde(default)]
+    exclude_command: Option<String>,
     #[serde(default)]
     strip_ansi: bool,
     /// Regex substitutions, applied line-by-line before match_output (stage 2).
@@ -143,6 +146,7 @@ pub struct CompiledFilter {
     #[allow(dead_code)]
     pub description: Option<String>,
     match_regex: Regex,
+    exclude_regex: Option<Regex>,
     strip_ansi: bool,
     replace: Vec<CompiledReplaceRule>,
     match_output: Vec<CompiledMatchOutputRule>,
@@ -330,6 +334,12 @@ fn compile_filter(name: String, def: TomlFilterDef) -> Result<CompiledFilter, St
     let match_regex = Regex::new(&def.match_command)
         .map_err(|e| format!("invalid match_command regex: {}", e))?;
 
+    let exclude_regex = def
+        .exclude_command
+        .as_deref()
+        .map(|pat| Regex::new(pat).map_err(|e| format!("invalid exclude_command regex: {}", e)))
+        .transpose()?;
+
     // Shadow warning: if match_command matches a Rust-handled command, this filter
     // will never activate (Clap routes before run_fallback). Warn the author.
     for cmd in RUST_HANDLED_COMMANDS {
@@ -396,6 +406,7 @@ fn compile_filter(name: String, def: TomlFilterDef) -> Result<CompiledFilter, St
         name,
         description: def.description,
         match_regex,
+        exclude_regex,
         strip_ansi: def.strip_ansi,
         replace,
         match_output,
@@ -591,7 +602,13 @@ pub fn find_filter_in<'a>(
     command: &str,
     filters: &'a [CompiledFilter],
 ) -> Option<&'a CompiledFilter> {
-    filters.iter().find(|f| f.match_regex.is_match(command))
+    filters.iter().find(|f| {
+        f.match_regex.is_match(command)
+            && !f
+                .exclude_regex
+                .as_ref()
+                .is_some_and(|re| re.is_match(command))
+    })
 }
 
 /// Apply a compiled filter pipeline to raw stdout. Pure String -> String.
@@ -961,6 +978,33 @@ mod tests {
             vec!["docker", "podman"]
         );
         assert!(leading_words("no-anchor").is_empty());
+    }
+
+    #[test]
+    fn exclude_command_skips_matching_filter() {
+        let toml = r#"
+schema_version = 1
+
+[filters.narrow]
+match_command = "^tool\\s+run(\\s.*)?$"
+exclude_command = "\\s(?:--machine|-r\\s*json)(?:\\s|$)"
+max_lines = 5
+"#;
+        let filters = make_filters(toml);
+        assert_eq!(
+            find_filter_in("tool run -n 10", &filters).map(|f| f.name.as_str()),
+            Some("narrow")
+        );
+        assert!(find_filter_in("tool run --machine", &filters).is_none());
+        assert!(find_filter_in("tool run -r json x", &filters).is_none());
+    }
+
+    #[test]
+    fn invalid_exclude_command_regex_drops_the_filter() {
+        let toml = "schema_version = 1\n[filters.f]\nmatch_command = \"^cmd\"\nexclude_command = \"[unclosed\"\n";
+        let filters =
+            TomlFilterRegistry::parse_and_compile(toml, "test").expect("file still parses");
+        assert!(filters.is_empty());
     }
 
     // Helper: build a CompiledFilter from inline TOML for tests.

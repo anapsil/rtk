@@ -6,7 +6,7 @@ strip_lines_matching = [
   "^\\s*$",
   "^\\s*\\d+s compiling builders",
   "^W These options have been removed",
-  ".*;\\s*\\S+\\.dart$",
+  "^\\s*\\d+s \\S+ on \\d+ inputs.*;\\s*\\S+\\.dart$",
 ]
 max_lines = 60
 

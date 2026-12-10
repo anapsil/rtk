@@ -1,0 +1,121 @@
+
+┌─────────────────────────────────────────────────────────┐
+│ A new version of Flutter is available!                  │
+│                                                         │
+│ To update to the latest version, run "flutter upgrade". │
+└─────────────────────────────────────────────────────────┘
+00:00 +0: loading probe/test/many_pass_test.dart
+00:00 +0: probe/test/many_pass_test.dart: passing case number 1
+00:00 +1: probe/test/fail_test.dart: list mismatch
+00:00 +2: probe/test/fail_test.dart: list mismatch
+00:00 +3: probe/test/fail_test.dart: list mismatch
+00:00 +4: probe/test/fail_test.dart: list mismatch
+00:00 +5: probe/test/fail_test.dart: list mismatch
+00:00 +6: probe/test/fail_test.dart: list mismatch
+00:00 +7: probe/test/fail_test.dart: list mismatch
+00:00 +8: probe/test/fail_test.dart: list mismatch
+00:00 +9: probe/test/fail_test.dart: list mismatch
+00:00 +10: probe/test/fail_test.dart: list mismatch
+00:00 +11: probe/test/fail_test.dart: list mismatch
+00:00 +12: probe/test/fail_test.dart: list mismatch
+00:00 +13: probe/test/fail_test.dart: list mismatch
+00:00 +14: probe/test/fail_test.dart: list mismatch
+00:00 +15: probe/test/fail_test.dart: list mismatch
+00:00 +16: probe/test/fail_test.dart: list mismatch
+00:00 +16 -1: probe/test/many_pass_test.dart: passing case number 17
+00:00 +17 -1: probe/test/many_pass_test.dart: passing case number 18
+00:00 +18 -1: probe/test/many_pass_test.dart: passing case number 19
+00:00 +19 -1: probe/test/many_pass_test.dart: passing case number 20
+00:00 +20 -1: probe/test/many_pass_test.dart: passing case number 21
+00:00 +21 -1: probe/test/many_pass_test.dart: passing case number 22
+00:00 +22 -1: probe/test/many_pass_test.dart: passing case number 23
+00:00 +23 -1: probe/test/many_pass_test.dart: passing case number 24
+00:00 +24 -1: probe/test/many_pass_test.dart: passing case number 25
+00:00 +25 -1: probe/test/many_pass_test.dart: passing case number 26
+00:00 +26 -1: probe/test/many_pass_test.dart: passing case number 27
+00:00 +27 -1: probe/test/many_pass_test.dart: passing case number 28
+00:00 +28 -1: probe/test/many_pass_test.dart: passing case number 29
+00:00 +29 -1: probe/test/many_pass_test.dart: passing case number 30
+00:00 +30 -1: probe/test/many_pass_test.dart: passing case number 31
+00:00 +31 -1: probe/test/many_pass_test.dart: passing case number 32
+00:00 +32 -1: probe/test/many_pass_test.dart: passing case number 33
+00:00 +33 -1: probe/test/many_pass_test.dart: passing case number 34
+00:00 +34 -1: probe/test/many_pass_test.dart: passing case number 35
+00:00 +35 -1: probe/test/many_pass_test.dart: passing case number 36
+00:00 +36 -1: probe/test/many_pass_test.dart: passing case number 37
+00:00 +37 -1: probe/test/many_pass_test.dart: passing case number 38
+00:00 +38 -1: probe/test/fail_test.dart: list mismatch [E]
+  Expected: an object with length of <2>
+    Actual: [1, 2, 3]
+     Which: has length of <3>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/fail_test.dart 6:5                             main.<fn>
+  
+00:00 +38 -1: probe/test/many_pass_test.dart: passing case number 39
+00:00 +39 -1: probe/test/fail_test.dart: prints
+00:00 +40 -1: probe/test/fail_test.dart: prints
+Running custom thing
+00:00 +40 -2: probe/test/many_pass_test.dart: passing case number 41
+00:00 +41 -2: probe/test/many_pass_test.dart: passing case number 42
+00:00 +42 -2: probe/test/many_pass_test.dart: passing case number 43
+00:00 +43 -2: probe/test/many_pass_test.dart: passing case number 44
+00:00 +44 -2: probe/test/many_pass_test.dart: passing case number 45
+00:00 +45 -2: probe/test/many_pass_test.dart: passing case number 46
+00:00 +46 -2: probe/test/many_pass_test.dart: passing case number 47
+00:00 +47 -2: probe/test/many_pass_test.dart: passing case number 48
+00:00 +47 -2: probe/test/fail_test.dart: prints [E]
+  Expected: <3>
+    Actual: <2>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/fail_test.dart 10:5                            main.<fn>
+  
+00:00 +48 -2: probe/test/fail_test.dart: finder
+00:00 +49 -2: probe/test/fail_test.dart: finder
+00:00 +50 -2: probe/test/fail_test.dart: finder
+00:00 +51 -2: probe/test/fail_test.dart: finder
+00:00 +52 -2: probe/test/fail_test.dart: finder
+00:00 +53 -2: probe/test/fail_test.dart: finder
+00:00 +54 -2: probe/test/fail_test.dart: finder
+00:00 +55 -2: probe/test/fail_test.dart: finder
+00:00 +56 -2: probe/test/fail_test.dart: finder
+00:00 +57 -2: probe/test/fail_test.dart: finder
+00:00 +58 -2: probe/test/fail_test.dart: finder
+00:00 +59 -2: probe/test/fail_test.dart: finder
+00:00 +60 -2: probe/test/fail_test.dart: finder
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "b": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file://probe/test/fail_test.dart:14:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file://probe/test/fail_test.dart line 14
+The test description was:
+  finder
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +60 -3: probe/test/fail_test.dart: finder [E]
+  Test failed. See exception logs above.
+  The test description was: finder
+  
+00:00 +60 -3: probe/test/fail_test.dart: skipped
+00:00 +60 ~1 -3: probe/test/fail_test.dart: ok
+00:00 +61 ~1 -3: Some tests failed.
+
+Failing tests:
+  probe/test/fail_test.dart: finder
+  probe/test/fail_test.dart: list mismatch
+  probe/test/fail_test.dart: prints

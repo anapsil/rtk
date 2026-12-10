@@ -447,7 +447,13 @@ pub fn filter_parse_error(content: &str) -> Option<String> {
         .map(|e| e.to_string())
 }
 
-static MATCH_SET: LazyLock<RegexSet> = LazyLock::new(build_match_set);
+struct MatchSet {
+    set: RegexSet,
+    /// Aligned with `set`: the `exclude_command` regex of each pattern, if it has one.
+    excludes: Vec<Option<Regex>>,
+}
+
+static MATCH_SET: LazyLock<MatchSet> = LazyLock::new(build_match_set);
 
 #[cfg(feature = "engine")]
 static LEADING_WORDS: LazyLock<std::collections::HashSet<String>> = LazyLock::new(|| {
@@ -488,22 +494,38 @@ pub fn is_filtered_command_word(word: &str) -> bool {
 }
 
 pub fn command_matches_filter(command: &str) -> bool {
-    MATCH_SET.is_match(command)
-}
-
-fn build_match_set() -> RegexSet {
-    let patterns = collect_match_patterns();
-    RegexSet::new(&patterns).unwrap_or_else(|_| {
-        let valid: Vec<String> = patterns
-            .into_iter()
-            .filter(|p| Regex::new(p).is_ok())
-            .collect();
-        RegexSet::new(&valid).unwrap_or_else(|_| RegexSet::empty())
+    MATCH_SET.set.matches(command).iter().any(|i| {
+        !MATCH_SET.excludes[i]
+            .as_ref()
+            .is_some_and(|re| re.is_match(command))
     })
 }
 
+fn build_match_set() -> MatchSet {
+    let (patterns, excludes): (Vec<String>, Vec<Option<Regex>>) = collect_match_entries()
+        .into_iter()
+        .filter_map(|(pattern, exclude)| {
+            Regex::new(&pattern).ok()?;
+            let exclude = match exclude {
+                Some(pat) => Some(Regex::new(&pat).ok()?),
+                None => None,
+            };
+            Some((pattern, exclude))
+        })
+        .unzip();
+    let set = RegexSet::new(&patterns).unwrap_or_else(|_| RegexSet::empty());
+    MatchSet { set, excludes }
+}
+
 fn collect_match_patterns() -> Vec<String> {
-    let mut patterns: Vec<String> = Vec::new();
+    collect_match_entries()
+        .into_iter()
+        .map(|(pattern, _)| pattern)
+        .collect()
+}
+
+fn collect_match_entries() -> Vec<(String, Option<String>)> {
+    let mut patterns: Vec<(String, Option<String>)> = Vec::new();
     for path in crate::hooks::trust::gated_filter_paths() {
         if !path.exists() {
             continue;
@@ -516,10 +538,10 @@ fn collect_match_patterns() -> Vec<String> {
                 | crate::hooks::trust::TrustStatus::EnvOverride
         ) && let Some(content) = content
         {
-            patterns.extend(match_patterns_in(&content));
+            patterns.extend(match_entries_in(&content));
         }
     }
-    patterns.extend(match_patterns_in(BUILTIN_TOML));
+    patterns.extend(match_entries_in(BUILTIN_TOML));
     patterns
 }
 
@@ -580,13 +602,21 @@ fn is_fully_anchored(pattern: &str) -> bool {
         .all(|branch| strip_inline_flags(branch).starts_with('^'))
 }
 
+#[cfg(test)]
 fn match_patterns_in(content: &str) -> Vec<String> {
+    match_entries_in(content)
+        .into_iter()
+        .map(|(pattern, _)| pattern)
+        .collect()
+}
+
+fn match_entries_in(content: &str) -> Vec<(String, Option<String>)> {
     match toml::from_str::<TomlFilterFile>(content) {
         Ok(file) if file.schema_version == 1 => file
             .filters
             .into_values()
-            .map(|def| def.match_command)
-            .filter(|pattern| is_fully_anchored(pattern))
+            .filter(|def| is_fully_anchored(&def.match_command))
+            .map(|def| (def.match_command, def.exclude_command))
             .collect(),
         _ => Vec::new(),
     }
@@ -1000,11 +1030,48 @@ max_lines = 5
     }
 
     #[test]
-    fn invalid_exclude_command_regex_drops_the_filter() {
+    fn invalid_exclude_command_regex_is_reported_and_drops_the_filter() {
         let toml = "schema_version = 1\n[filters.f]\nmatch_command = \"^cmd\"\nexclude_command = \"[unclosed\"\n";
+        let file: TomlFilterFile = toml::from_str(toml).expect("file parses");
+        let def = file.filters.into_values().next().expect("one filter");
+        let err = compile_filter("f".into(), def).expect_err("bad exclude regex is rejected");
+        assert!(err.contains("invalid exclude_command regex"), "{err}");
+
         let filters =
             TomlFilterRegistry::parse_and_compile(toml, "test").expect("file still parses");
         assert!(filters.is_empty());
+    }
+
+    #[test]
+    fn match_entries_carry_the_exclude_command() {
+        let toml =
+            "schema_version = 1\n[filters.f]\nmatch_command = \"^cmd\"\nexclude_command = \"-x\"\n";
+        assert_eq!(
+            match_entries_in(toml),
+            vec![("^cmd".to_string(), Some("-x".to_string()))]
+        );
+    }
+
+    #[test]
+    fn command_matches_filter_honors_exclude_command() {
+        assert!(command_matches_filter("flutter test"));
+        assert!(command_matches_filter("flutter test --coverage"));
+        assert!(!command_matches_filter("flutter test --machine"));
+        assert!(!command_matches_filter("flutter test -r json"));
+        assert!(!command_matches_filter("dart test --reporter=expanded"));
+    }
+
+    #[test]
+    fn test_flutter_test_savings_on_real_failing_run() {
+        let filters = make_filters(BUILTIN_TOML);
+        let filter = find_filter_in("flutter test", &filters).expect("flutter-test built-in");
+        let input = include_str!("../../tests/fixtures/flutter_test_fail_raw.txt");
+        let output = apply_filter(filter, input);
+        let count = |s: &str| s.split_whitespace().count() as f64;
+        let savings = 100.0 - count(&output) / count(input) * 100.0;
+        assert!(savings >= 20.0, "expected >=20% savings, got {savings:.1}%");
+        assert!(output.contains("Some tests failed."), "{output}");
+        assert!(output.contains("list mismatch [E]"), "{output}");
     }
 
     // Helper: build a CompiledFilter from inline TOML for tests.
